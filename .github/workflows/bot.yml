@@ -19,7 +19,9 @@ jobs:
           python-version: "3.12"
       - name: 跑一轮
         env:
-          OKX_DEMO_KEY: ${{ secrets.OKX_DEMO_KEY }}
+          OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
+          OKX_SECRET: ${{ secrets.OKX_SECRET }}
+          OKX_PASSPHRASE: ${{ secrets.OKX_PASSPHRASE }}
         run: python bot_once.py
       - name: 提交状态
         run: |

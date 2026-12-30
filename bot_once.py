@@ -3,7 +3,7 @@
 """OKX 云端单次执行：拉行情 → 判信号 / 出场 → 下单 → 写 docs/state.json
 
 只在 GitHub Actions 里跑，一次调用完成一轮。纯标准库。
-密钥从环境变量 OKX_DEMO_KEY 读（JSON 一行），不落盘。
+密钥从环境变量读（三个独立 Secret，或一个 JSON 也行），不落盘。
 """
 import os, json, math, hmac, hashlib, base64, datetime
 import urllib.request, urllib.error
@@ -26,16 +26,18 @@ def log(msg):
     LOG.append("%s %s" % (datetime.datetime.now(datetime.timezone.utc).strftime("%m-%d %H:%M"), msg))
 
 
-# ---------------- OKX ----------------
 def creds():
-    raw = os.environ.get("OKX_DEMO_KEY") or os.environ.get("OKX_KEY") or ""
-    if not raw.strip():
-        raise RuntimeError("没有配置 OKX_DEMO_KEY 这个 Secret")
-    d = json.loads(raw)
-    for k in ("api_key", "secret", "passphrase"):
-        if not d.get(k):
-            raise RuntimeError("Secret 里缺 %s" % k)
-    return d["api_key"], d["secret"], d["passphrase"]
+    raw = (os.environ.get("OKX_DEMO_KEY") or "").strip()
+    if raw:
+        d = json.loads(raw)
+        k, s, p = d.get("api_key") or d.get("apiKey"), d.get("secret") or d.get("secretKey"), d.get("passphrase")
+    else:
+        k = (os.environ.get("OKX_API_KEY") or "").strip()
+        s = (os.environ.get("OKX_SECRET") or "").strip()
+        p = (os.environ.get("OKX_PASSPHRASE") or "").strip()
+    if not (k and s and p):
+        raise RuntimeError("三个 Secret 没配全：OKX_API_KEY / OKX_SECRET / OKX_PASSPHRASE")
+    return k, s, p
 
 
 def _ts():
@@ -159,7 +161,6 @@ def sl_algo(iid, side, sz, trig, pm):
     return call("POST", "/api/v5/trade/order-algo", body)
 
 
-# ---------------- 策略 ----------------
 def sma(x, w):
     if len(x) < w:
         return None
