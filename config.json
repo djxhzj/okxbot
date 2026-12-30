@@ -1,0 +1,14 @@
+{
+  "demo": true,
+  "coins": ["BTC", "ETH", "SOL", "XRP", "DOGE", "BNB", "ETC"],
+  "bar": "1H",
+  "ma_fast": 20,
+  "ma_slow": 50,
+  "lever": 15,
+  "tp": 3.0,
+  "sl": 4.5,
+  "trail": 0.5,
+  "hold": 48,
+  "max_margin_pct": 5.0,
+  "max_total_margin_pct": 25.0
+}

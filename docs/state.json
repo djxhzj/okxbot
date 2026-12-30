@@ -1,0 +1,12 @@
+{
+ "ts": "等待首次运行",
+ "mode": "模拟盘",
+ "pos_mode": "net_mode",
+ "balance": null,
+ "lever": 15,
+ "cfg": {"ma": "20/50", "bar": "1H", "tp": 3.0, "sl": 4.5, "trail": 0.5, "hold": 48},
+ "positions": [],
+ "own": [],
+ "peak": {},
+ "log": ["仓库已建好。加好 Secret 后点『立即跑一次』，这里就会出数字。"]
+}
